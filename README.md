@@ -4,14 +4,14 @@
 
 ## 核心功能與實作重點
 
- **狀態機與防呆機制 (State Machine & Fool-proofing)**
+ * **狀態機與防呆機制 (State Machine & Fool-proofing)**
   * **進站檢核 (`track_in`)**：透過 SQL 條件式更新，確保僅處於等待狀態（`WAIT`）的批號可進站，且自動攔截處於故障（`DOWN`）或加工中（`RUN`）的機台。
   * **出站推進 (`track_out`)**：驗證批號必須為加工中（`RUN`）且機台編號相符才允許出站，完成後自動釋放機台並將批號推進至下一製程站點（Step）。
- **資料一致性與交易控制 (ACID Transaction)**
+ * **資料一致性與交易控制 (ACID Transaction)**
     使用 `psycopg2` 的 Context Manager (`with conn:`) 實作原子性交易控制。確保「批號狀態更新」、「機台狀態切換」與「寫入歷史紀錄 (`lot_history`)」三個動作同生共死；任一步驟發生異常時自動觸發 `ROLLBACK`，避免產生帳料不符的髒資料。
- **多站點自動化生產模擬 (`auto_run_lot`)**
+ * **多站點自動化生產模擬 (`auto_run_lot`)**
     透過製程路由（Routing）設定，模擬批號依序經過多站機台加工，並在遇到異常機台時自動觸發停機保護。
- **環境變數與資安隔離**
+ * **環境變數與資安隔離**
     採用 `python-dotenv` 管理資料庫連線設定，並透過 `.gitignore` 隔離敏感資訊。
 
 ## 資料庫架構 (Database Schema)
